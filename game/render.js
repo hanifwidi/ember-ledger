@@ -61,13 +61,20 @@ export function enemyArt(shape) {
   const ember = '#ff6948';
   const edge = ' stroke="' + gold + '" stroke-width="2"';
   const shapes = {
-    moth: '<ellipse cx="38" cy="62" rx="30" ry="44" fill="' + mid + '" transform="rotate(-18 38 62)"/>' +
-      '<ellipse cx="102" cy="62" rx="30" ry="44" fill="' + mid + '" transform="rotate(18 102 62)"/>' +
-      '<ellipse cx="70" cy="84" rx="17" ry="46" fill="' + dark + '"' + edge + '/>' +
-      '<circle cx="63" cy="46" r="4.5" fill="' + ember + '"/><circle cx="77" cy="46" r="4.5" fill="' + ember + '"/>' +
-      '<path d="M62 34 Q48 14 34 12 M78 34 Q92 14 106 12" stroke="' + gold + '" stroke-width="3" fill="none"/>' +
-      '<rect x="56" y="76" width="28" height="34" rx="3" fill="#f3e5c3"/><path d="M61 86 H79 M61 94 H79 M61 102 H74" stroke="' + dark + '" stroke-width="3"/>' +
-      '<path d="M54 122 L46 146 M86 122 L94 146" stroke="' + mid + '" stroke-width="6" stroke-linecap="round"/>',
+    moth: '<ellipse cx="52" cy="58" rx="48" ry="30" fill="' + mid + '" transform="rotate(-16 52 58)"/>' +
+      '<ellipse cx="148" cy="58" rx="48" ry="30" fill="' + mid + '" transform="rotate(16 148 58)"/>' +
+      '<ellipse cx="56" cy="88" rx="34" ry="20" fill="#4a2540" transform="rotate(14 56 88)"/>' +
+      '<ellipse cx="144" cy="88" rx="34" ry="20" fill="#4a2540" transform="rotate(-14 144 88)"/>' +
+      '<path d="M24 48 L72 66 M28 64 L70 76 M176 48 L128 66 M172 64 L130 76" stroke="' + gold + '" stroke-width="2.5" opacity="0.75"/>' +
+      '<circle cx="42" cy="52" r="5" fill="' + ember + '" opacity="0.85"/><circle cx="158" cy="52" r="5" fill="' + ember + '" opacity="0.85"/>' +
+      '<ellipse cx="100" cy="74" rx="15" ry="40" fill="' + dark + '"' + edge + '/>' +
+      '<circle cx="100" cy="40" r="13" fill="' + dark + '"' + edge + '/>' +
+      '<circle cx="94" cy="38" r="3.6" fill="' + ember + '"/><circle cx="106" cy="38" r="3.6" fill="' + ember + '"/>' +
+      '<path d="M92 28 Q76 8 58 6 M108 28 Q124 8 142 6" stroke="' + gold + '" stroke-width="3" fill="none"/>' +
+      '<circle cx="58" cy="6" r="3" fill="' + gold + '"/><circle cx="142" cy="6" r="3" fill="' + gold + '"/>' +
+      '<rect x="82" y="66" width="36" height="44" rx="3" fill="#f3e5c3"/><path d="M88 76 H112 M88 85 H112 M88 94 H106" stroke="' + dark + '" stroke-width="3"/>' +
+      '<circle cx="108" cy="103" r="6" fill="' + red + '"/>' +
+      '<path d="M86 112 L76 130 M114 112 L124 130" stroke="' + mid + '" stroke-width="6" stroke-linecap="round"/>',
     bailiff: '<path d="M62 4 L78 4 L74 22 L66 22Z" fill="' + red + '"/>' +
       '<path d="M70 20 L94 32 L94 58 C94 70 84 79 70 82 C56 79 46 70 46 58 L46 32Z" fill="' + dark + '"' + edge + '/>' +
       '<rect x="58" y="46" width="24" height="6" rx="3" fill="' + ember + '"/>' +
@@ -107,18 +114,27 @@ export function enemyArt(shape) {
       '<path d="M62 74 L68 82 L72 74 L78 82" stroke="' + ember + '" stroke-width="3" fill="none"/>' +
       '<path d="M46 96 L94 96 L102 148 L38 148Z" fill="' + mid + '"/>' +
       '<rect x="52" y="108" width="36" height="24" rx="3" fill="#f3e5c3"/><circle cx="80" cy="124" r="6" fill="' + red + '"/>',
-    creditor: '<path d="M70 4 C44 4 32 30 34 62 L28 152 L112 152 L106 62 C108 30 96 4 70 4Z" fill="' + dark + '"' + edge + '/>' +
-      '<ellipse cx="70" cy="40" rx="16" ry="20" fill="#170a12"/>' +
-      '<circle cx="63" cy="38" r="3.5" fill="' + ember + '"/><circle cx="77" cy="38" r="3.5" fill="' + ember + '"/>' +
-      '<path d="M34 62 L28 152 M106 62 L112 152" stroke="' + gold + '" stroke-width="3"/>' +
-      '<rect x="40" y="88" width="60" height="44" rx="4" fill="#f3e5c3"/><path d="M70 88 L70 132" stroke="' + dark + '" stroke-width="4"/>' +
-      '<path d="M48 100 H62 M48 110 H62 M48 120 H58 M78 100 H92 M78 110 H92 M78 120 H88" stroke="' + dark + '" stroke-width="3"/>' +
-      '<path d="M40 88 L100 88 L100 96 L40 96Z" fill="' + red + '"/>' +
-      '<path d="M106 66 L126 44" stroke="' + mid + '" stroke-width="7" stroke-linecap="round"/>' +
-      '<rect x="118" y="30" width="22" height="12" rx="3" fill="' + red + '" transform="rotate(-38 129 36)"/>' +
-      '<circle cx="70" cy="66" r="7" fill="' + red + '"/>',
+    creditor: '<path d="M140 34 C116 34 104 52 106 78 L98 140 L182 140 L174 78 C176 52 164 34 140 34Z" fill="' + dark + '"' + edge + '/>' +
+      '<ellipse cx="140" cy="62" rx="15" ry="18" fill="#170a12"/>' +
+      '<circle cx="133" cy="60" r="3.4" fill="' + ember + '"/><circle cx="147" cy="60" r="3.4" fill="' + ember + '"/>' +
+      '<path d="M112 44 L118 24 L128 38 L140 18 L152 38 L162 24 L168 44 L164 52 L116 52Z" fill="' + gold + '" stroke="#7c5a1e" stroke-width="2"/>' +
+      '<circle cx="140" cy="42" r="4" fill="' + red + '"/><circle cx="124" cy="44" r="3" fill="' + ember + '"/><circle cx="156" cy="44" r="3" fill="' + ember + '"/>' +
+      '<path d="M18 92 L140 80 L262 92 L262 134 L140 122 L18 134Z" fill="#f3e5c3" stroke="' + gold + '" stroke-width="2.5"/>' +
+      '<path d="M140 80 L140 122" stroke="' + dark + '" stroke-width="3"/>' +
+      '<path d="M34 100 L124 92 M34 110 L124 102 M34 120 L110 113 M156 92 L246 100 M156 102 L246 110 M170 113 L246 120" stroke="' + dark + '" stroke-width="3"/>' +
+      '<path d="M18 92 L262 92 L262 100 L18 100Z" fill="' + red + '" opacity="0.85"/>' +
+      '<circle cx="140" cy="108" r="10" fill="' + red + '"/><circle cx="140" cy="108" r="5.5" fill="none" stroke="#f3e5c3" stroke-width="2"/>' +
+      '<path d="M18 92 C10 84 12 74 20 68 C20 78 24 82 28 86Z M262 92 C270 84 268 74 260 68 C260 78 256 82 252 86Z" fill="' + ember + '"/>' +
+      '<path d="M22 98 C16 92 18 86 23 82 C23 89 26 92 29 95Z M258 98 C264 92 262 86 257 82 C257 89 254 92 251 95Z" fill="#ffd66b"/>' +
+      '<path d="M106 84 C84 92 66 104 56 120 M174 84 C196 92 214 104 224 120" stroke="' + gold + '" stroke-width="3" fill="none"/>' +
+      '<circle cx="92" cy="92" r="6" fill="' + red + '"/><circle cx="72" cy="104" r="6" fill="' + red + '"/><circle cx="56" cy="120" r="6" fill="' + red + '"/>' +
+      '<circle cx="188" cy="92" r="6" fill="' + red + '"/><circle cx="208" cy="104" r="6" fill="' + red + '"/><circle cx="224" cy="120" r="6" fill="' + red + '"/>' +
+      '<path d="M174 78 L206 52" stroke="' + mid + '" stroke-width="8" stroke-linecap="round"/>' +
+      '<rect x="200" y="38" width="26" height="13" rx="3" fill="' + red + '" transform="rotate(-40 213 44)"/>' +
+      '<circle cx="140" cy="86" r="6" fill="' + red + '"/>',
   };
-  return '<svg viewBox="0 0 140 160" xmlns="http://www.w3.org/2000/svg">' + (shapes[shape] || shapes.moth) + '</svg>';
+  const viewBox = shape === 'moth' ? '0 0 200 136' : shape === 'creditor' ? '0 0 280 144' : '0 0 140 160';
+  return '<svg viewBox="' + viewBox + '" xmlns="http://www.w3.org/2000/svg">' + (shapes[shape] || shapes.moth) + '</svg>';
 }
 
 // Small contract glyphs for card art, by card family. Till Writ
@@ -128,7 +144,30 @@ export function cardArt(def) {
   const red = '#a31621';
   const gold = '#b08d3e';
   let glyph;
-  if (def.invoice) {
+  if (def.id === 'folio-tabs') {
+    // An open ledger with coloured folio tabs down its edge.
+    glyph = '<path d="M30 13 C22 8 13 8 7 11 L7 47 C13 44 22 44 30 49 C38 44 47 44 53 47 L53 11 C47 8 38 8 30 13Z" fill="#fff7e0" stroke="' + ink + '" stroke-width="2.5"/>' +
+      '<path d="M30 13 L30 49" stroke="' + ink + '" stroke-width="2.5"/>' +
+      '<path d="M12 19 L25 17 M12 26 L25 24 M12 33 L22 31 M35 17 L48 19 M35 24 L48 26 M38 31 L48 33" stroke="' + ink + '" stroke-width="2"/>' +
+      '<rect x="51" y="14" width="7" height="6" fill="' + red + '"/><rect x="51" y="24" width="7" height="6" fill="' + gold + '"/><rect x="51" y="34" width="7" height="6" fill="#1f4d5c"/>' +
+      '<path d="M7 11 C13 8 22 8 30 13 C38 8 47 8 53 11" stroke="' + gold + '" stroke-width="2.5" fill="none"/>';
+  } else if (def.id === 'burn-notice') {
+    // A wax seal already burning: flame, cracks and embers.
+    glyph = '<path d="M30 3 C37 11 39 16 35 22 C33 25 27 25 25 22 C21 16 23 10 30 3Z" fill="#ff6948"/>' +
+      '<path d="M30 10 C33 14 34 17 32 20 C31 22 29 22 28 20 C26 17 27 13 30 10Z" fill="#ffd66b"/>' +
+      '<circle cx="30" cy="38" r="17" fill="' + red + '"/><circle cx="30" cy="38" r="11.5" fill="none" stroke="#f3e5c3" stroke-width="2.5"/>' +
+      '<path d="M30 31 L30 45 M24 36 L36 36" stroke="#f3e5c3" stroke-width="2.5"/>' +
+      '<path d="M20 28 L27 36 L23 44 M40 27 L34 35 L38 43" stroke="#5d0a10" stroke-width="2" fill="none"/>' +
+      '<circle cx="18" cy="52" r="2.6" fill="#ff6948"/><circle cx="30" cy="55" r="2.2" fill="#ffb347"/><circle cx="43" cy="52" r="2.6" fill="#ff6948"/>' +
+      '<path d="M14 44 C12 48 13 51 15 53 M46 44 C48 48 47 51 45 53" stroke="' + red + '" stroke-width="3" fill="none"/>';
+  } else if (def.id === 'double-signature') {
+    // Two signature flourishes, each closed with its own seal.
+    glyph = '<rect x="9" y="7" width="42" height="46" rx="3" fill="#fff7e0" stroke="' + ink + '" stroke-width="2.5"/>' +
+      '<path d="M15 22 C20 14 24 26 28 19 C31 14 34 20 40 17" stroke="' + ink + '" stroke-width="2.5" fill="none"/>' +
+      '<path d="M15 38 C20 30 24 42 28 35 C31 30 34 36 40 33" stroke="' + ink + '" stroke-width="2.5" fill="none"/>' +
+      '<circle cx="44" cy="24" r="5.5" fill="' + red + '"/><circle cx="44" cy="40" r="5.5" fill="' + red + '"/>' +
+      '<path d="M15 48 L34 48" stroke="' + gold + '" stroke-width="2.5"/>';
+  } else if (def.invoice) {
     glyph = '<rect x="12" y="8" width="36" height="44" rx="3" fill="#fff7e0" stroke="' + ink + '" stroke-width="2.5"/>' +
       '<path d="M18 20 H42 M18 28 H42 M18 36 H34" stroke="' + ink + '" stroke-width="2.5"/>' +
       '<circle cx="40" cy="42" r="11" fill="' + red + '"/><text x="40" y="46" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">' + def.invoice + '</text>' +
@@ -191,7 +230,7 @@ export function topbarHtml(run) {
     '<div class="stat"><span>COINS</span>\u{1F4B0} ' + wallet + '</div>' +
     '<div class="stat"><span>DECK</span>' + run.deck.length + ' cards</div>' +
     '<div class="stat"><span>RELICS</span>' + run.relics.length + ' / ' + RELIC_IDS.length + '</div>' +
-    '<div class="stat"><span>SCORE</span>' + runScore(run) + '</div>' +
+    '<div class="stat"><span>SCORE</span>' + (runScore(run) + (combat ? combat.coinsGained : 0)) + '</div>' +
     '<div class="spacer"></div>' + relicChips(run) +
     '<div class="stat"><span>SEED</span>' + esc(run.seed) + '</div></div>';
 }
@@ -212,56 +251,51 @@ function enemyHtml(state, enemy, index, ui) {
   if (enemy.weak > 0) statuses.push('<span class="weak">Weak ' + enemy.weak + '</span>');
   if (enemy.strength > 0) statuses.push('<span class="str">Strength +' + enemy.strength + '</span>');
   const pulse = ui.pulseDebt && ui.pulseDebt.includes(index) ? ' pulse' : '';
-  return '<div class="enemy' + (enemy.boss ? ' boss-enemy' : '') + (targetable ? ' targetable' : '') + (!enemy.alive || enemy.fled ? ' dead' : '') + '" data-enemy-index="' + index + '">' +
+  return '<div class="enemy shape-' + enemy.shape + (enemy.boss ? ' boss-enemy' : '') + (targetable ? ' targetable' : '') + (!enemy.alive || enemy.fled ? ' dead' : '') + '" data-enemy-index="' + index + '">' +
     (enemy.alive && !enemy.fled ? intentBadge(state, enemy) : '') +
     (enemy.debt > 0 ? '<div class="debt-stamp' + pulse + '">OWES ' + enemy.debt + '</div>' : '') +
     (enemy.rate > 0 ? '<div class="rate-chip">Rate +' + enemy.rate + '</div>' : '') +
     '<div class="enemy-art">' + enemyArt(enemy.shape) + '</div>' +
-    '<div class="enemy-name">' + esc(enemy.name) + (enemy.fled ? ' (fled)' : '') + '</div>' +
+    '<div class="enemy-info"><div class="enemy-name">' + esc(enemy.name) + (enemy.fled ? ' (fled)' : '') + '</div>' +
     hpBar(enemy.hp, enemy.maxHp) +
     (enemy.block > 0 ? '<div class="block-badge"><span>\u{1F6E1} Block ' + enemy.block + '</span></div>' : '') +
     (statuses.length ? '<div class="status-chips">' + statuses.join('') + '</div>' : '') +
-    '</div>';
+    '</div></div>';
 }
 
+// The timing decision, readable at thumbnail size: what the
+// Debt is now, what End Turn makes it, and what Collecting it
+// this instant pays. The selected card's preview drives the
+// collect box; without a selection the full-balance preview
+// stands in.
 function previewLines(state, ui) {
   const enemy = primaryEnemy(state);
-  const lines = [];
+  const hpLabel = enemy.boss ? 'BOSS HP ' : 'ENEMY HP ';
   const sel = ui.selectedCard !== null && state.hand[ui.selectedCard] ? previewCard(state, ui.selectedCard) : null;
+  const dmgLine = (pv) => (pv.blocked > 0
+    ? '<div class="preview-dmg">' + pv.raw + ' - ' + pv.blocked + ' = ' + pv.hpDamage + '</div>' +
+      '<div class="preview-coins">+' + pv.coins + ' COINS</div>'
+    : '<div class="preview-dmg">' + pv.hpDamage + ' DAMAGE <span class="preview-coins">+' + pv.coins + ' COINS</span></div>');
   if (sel && sel.invoice) {
-    lines.push('<div class="preview-title">INVOICE ' + sel.invoice + ' PREVIEW</div>');
-    lines.push('<div class="preview-main">' + (sel.blocked > 0
-      ? sel.raw + ' - ' + sel.blocked + ' = ' + sel.hpDamage
-      : sel.hpDamage + ' DAMAGE +' + sel.coins + ' COINS') + '</div>');
-    if (sel.blocked > 0) lines.push('<div class="preview-sub">+' + sel.coins + ' COINS</div>');
-    lines.push('<div class="preview-sub">ENEMY HP ' + sel.projectedHp + '/' + enemy.maxHp + '</div>');
-    lines.push('<div class="preview-sub">SEALS ' + sel.projectedSeals + '/3</div>');
-    return lines.join('');
+    return '<div class="preview-main">INVOICE ' + sel.invoice + '</div>' + dmgLine(sel) +
+      '<div class="preview-sub">' + hpLabel + sel.projectedHp + '/' + enemy.maxHp + '</div>' +
+      '<div class="preview-sub">SEALS ' + sel.projectedSeals + '/3</div>';
   }
   if (sel && sel.principal > 0) {
-    lines.push('<div class="preview-title">' + esc(sel.name.toUpperCase()) + ' PREVIEW</div>');
-    lines.push('<div class="preview-main">' + (sel.blocked > 0
-      ? sel.raw + ' - ' + sel.blocked + ' = ' + sel.hpDamage
-      : sel.hpDamage + ' DAMAGE +' + sel.coins + ' COINS') + '</div>');
-    if (sel.blocked > 0) lines.push('<div class="preview-sub">+' + sel.coins + ' COINS</div>');
-    lines.push('<div class="preview-sub">' + (enemy.boss ? 'BOSS HP ' : 'ENEMY HP ') + sel.projectedHp + '/' + enemy.maxHp + '</div>');
-    lines.push('<div class="preview-sub">' + (sel.bonus ? 'DRAW 1 +1 SEAL' : 'NO BONUS (NEEDS 20+)') + '</div>');
-    lines.push('<div class="preview-sub">SEALS ' + sel.projectedSeals + '/3</div>');
-    return lines.join('');
+    return '<div class="preview-main">COLLECT ' + sel.principal + '</div>' + dmgLine(sel) +
+      '<div class="preview-sub">' + hpLabel + sel.projectedHp + '/' + enemy.maxHp + '</div>' +
+      '<div class="preview-bonus">' + (sel.bonus ? 'DRAW 1 +1 SEAL' : 'NO BONUS (NEEDS 20+)') + '</div>' +
+      '<div class="preview-sub">SEALS ' + sel.projectedSeals + '/3</div>';
   }
   const full = collectPreview(state, enemy);
-  lines.push('<div class="preview-title">COLLECT PREVIEW</div>');
   if (full.principal > 0) {
-    lines.push('<div class="preview-main">' + (full.blocked > 0
-      ? full.raw + ' - ' + full.blocked + ' = ' + full.hpDamage
-      : full.hpDamage + ' DAMAGE +' + full.coins + ' COINS') + '</div>');
-    if (full.blocked > 0) lines.push('<div class="preview-sub">+' + full.coins + ' COINS</div>');
-    lines.push('<div class="preview-sub">' + (full.bonus ? 'DRAW 1 +1 SEAL' : 'NO BONUS (NEEDS 20+)') + '</div>');
-  } else {
-    lines.push('<div class="preview-main">NO DEBT TO COLLECT</div>');
-    lines.push('<div class="preview-sub">IMPOSE DEBT FIRST</div>');
+    return '<div class="preview-main">COLLECT ' + full.principal + '</div>' + dmgLine(full) +
+      '<div class="preview-sub">' + hpLabel + full.projectedHp + '/' + enemy.maxHp + '</div>' +
+      '<div class="preview-bonus">' + (full.bonus ? 'DRAW 1 +1 SEAL' : 'NO BONUS (NEEDS 20+)') + '</div>';
   }
-  return lines.join('');
+  return '<div class="preview-main">COLLECT 0</div>' +
+    '<div class="preview-sub">NO DEBT TO COLLECT</div>' +
+    '<div class="preview-bonus">IMPOSE DEBT FIRST</div>';
 }
 
 function ledgerPanelHtml(state, ui) {
@@ -270,14 +304,33 @@ function ledgerPanelHtml(state, ui) {
   const projected = projectedDebt(enemy.debt, enemy.rate);
   const danger = willDefault(enemy.debt, enemy.rate, enemy.maxHp);
   return '<div class="ledger-panel parchment">' +
-    '<div class="ledger-label">DEBT</div>' +
-    '<div class="debt-number">' + enemy.debt + '</div>' +
-    '<div class="interest-line">INTEREST +' + gain + ' -&gt; ' + projected + '</div>' +
+    '<div class="debt-line"><span class="debt-word">DEBT</span> <span class="debt-number">' + enemy.debt + '</span></div>' +
+    '<div class="endturn-line">END TURN -&gt; ' + projected + '</div>' +
+    '<div class="interest-line">INTEREST +' + gain + '</div>' +
+    '<div class="collect-preview">' + previewLines(state, ui) + '</div>' +
     '<div class="threshold-line">DEFAULT AT ' + enemy.maxHp + '</div>' +
     (enemy.rate > 0 ? '<div class="rate-line">RATE +' + enemy.rate + ' PER TURN</div>' : '') +
-    '<div class="collect-preview">' + previewLines(state, ui) + '</div>' +
     (danger ? '<div class="default-warning">DEFAULT: +1 BAD DEBT, +2 STR, 0 COINS</div>' : '') +
     '</div>';
+}
+
+// Gold targeting line from the lifted selected card to the
+// debtor. Coordinates follow the fixed combat layout: the hand
+// centres in the 980px field left of the ledger column, cards
+// are 158px wide on a 168px pitch, and the debtor stands at
+// the centre of the stage field.
+function targetLineHtml(state, ui) {
+  if (ui.selectedCard === null || !state.hand[ui.selectedCard]) return '';
+  const def = cardDef(state.hand[ui.selectedCard].id, state.hand[ui.selectedCard].upgraded);
+  if (def.target !== 'enemy') return '';
+  const n = state.hand.length;
+  const total = n * 158 + (n - 1) * 10;
+  const x0 = (980 - total) / 2;
+  const sx = Math.round(x0 + ui.selectedCard * 168 + 79);
+  return '<svg class="target-line" width="1280" height="800" viewBox="0 0 1280 800" xmlns="http://www.w3.org/2000/svg">' +
+    '<line x1="' + sx + '" y1="516" x2="625" y2="316" stroke="#ffd66b" stroke-width="3" stroke-linecap="round"/>' +
+    '<circle cx="625" cy="316" r="8" fill="none" stroke="#ffd66b" stroke-width="3"/>' +
+    '<circle cx="' + sx + '" cy="516" r="5" fill="#ffd66b"/></svg>';
 }
 
 export function combatHtml(run, ui) {
@@ -299,9 +352,9 @@ export function combatHtml(run, ui) {
     });
   }).join('');
   const log = state.log.slice(-4).map((line) => '<div>' + esc(line) + '</div>').join('');
-  let hint = 'Click a card to preview it, then click the debtor. Keys 1\u20139 select, Enter plays, E ends the turn.';
+  let hint = 'Click a card to preview \u00B7 click the debtor to play \u00B7 E ends turn';
   if (ui.selectedCard !== null && state.hand[ui.selectedCard]) {
-    hint = 'Now click the debtor to play ' + cardDef(state.hand[ui.selectedCard].id, state.hand[ui.selectedCard].upgraded).name + ' (Esc cancels).';
+    hint = 'Click the debtor to play ' + cardDef(state.hand[ui.selectedCard].id, state.hand[ui.selectedCard].upgraded).name + ' \u00B7 Esc cancels';
   } else if (state.phase !== 'player') {
     hint = state.phase === 'won' ? 'The ledger balances. Victory!' : state.phase === 'fled' ? 'The debtor escaped with the Debt!' : 'The ledger closes on you\u2026';
   }
@@ -315,13 +368,14 @@ export function combatHtml(run, ui) {
     '<div class="player-row"><span class="player-block">\u{1F6E1} Block ' + p.block + '</span></div>' +
     '<div class="player-row"><div class="seals">' + seals.join('') + '</div><span class="seal-label">SEALS ' + state.seals + '/3</span></div>' +
     pactList + '</div>' +
-    ledgerPanelHtml(state, ui) +
-    '<div class="combat-side"><div class="pile-row">' +
+    '<div class="right-column">' + ledgerPanelHtml(state, ui) +
+    '<div class="pile-row">' +
     '<div class="pile parchment" data-action="view-deck"><div class="count">' + state.drawPile.length + '</div><div class="label">DRAW PILE</div></div>' +
     '<div class="pile parchment" data-action="view-discard"><div class="count">' + state.discardPile.length + '</div><div class="label">DISCARD</div></div>' +
     '<div class="pile parchment"><div class="count">' + state.exhaustedPile.length + '</div><div class="label">EXHAUSTED</div></div></div>' +
     '<button id="end-turn" class="primary" data-action="end-turn" ' + (state.phase !== 'player' ? 'disabled' : '') + '>END TURN (E)</button>' +
     '<div class="log-box parchment">' + (log || '<div>Impose Debt, let Interest grow, then Collect.</div>') + '</div></div>' +
+    targetLineHtml(state, ui) +
     '<div class="hint-line">' + esc(hint) + '</div>' +
     '<div class="hand">' + hand + '</div>';
 }
@@ -362,7 +416,7 @@ export function mapHtml(run, ui) {
   const selected = ui.mapSelection !== null && reachable.includes(ui.mapSelection)
     ? ui.mapSelection : reachable[0];
   const W = 600;
-  const H = 600;
+  const H = 640;
   const rowH = H / TOWER_FLOORS;
   const pos = (floor, index, width) => ({
     x: width === 1 ? W / 2 : 90 + (index * (W - 180)) / (width - 1),
@@ -378,7 +432,7 @@ export function mapHtml(run, ui) {
         const to = pos(floor + 1, nj, run.map[fi + 1].length);
         const onPath = run.visited.includes(floor + ':' + ni) && run.visited.includes((floor + 1) + ':' + nj);
         edges += '<line x1="' + from.x + '" y1="' + from.y + '" x2="' + to.x + '" y2="' + to.y + '" stroke="' +
-          (onPath ? '#ffd66b' : 'rgba(255,240,210,0.4)') + '" stroke-width="' + (onPath ? 5 : 2.5) + '"/>';
+          (onPath ? '#ffd66b' : 'rgba(255,240,210,0.55)') + '" stroke-width="' + (onPath ? 5 : 3) + '"/>';
       });
     });
   });
@@ -391,15 +445,15 @@ export function mapHtml(run, ui) {
       const isReachable = floor === run.floor + 1 && reachable.includes(ni);
       const isSelected = isReachable && ni === selected;
       const wasVisited = run.visited.includes(floor + ':' + ni);
-      const r = node.type === 'boss' ? 32 : 16;
-      const labelY = p.y + r + 13;
+      const r = node.type === 'boss' ? 36 : 18;
+      const labelY = p.y + r + 15;
       nodes += '<g class="map-node' + (isReachable ? '' : ' locked') + (isSelected ? ' selected-node' : '') + '" data-node-index="' + ni + '" data-floor="' + floor + '">' +
         (isReachable ? '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (r + 7) + '" fill="none" stroke="' + (isSelected ? '#ff6948' : '#ffd66b') + '" stroke-width="' + (isSelected ? 4 : 3) + '"><animate attributeName="r" values="' + (r + 5) + ';' + (r + 9) + ';' + (r + 5) + '" dur="1.6s" repeatCount="indefinite"/></circle>' : '') +
         '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + r + '" fill="' + (wasVisited ? '#b08d3e' : '#f3e5c3') + '" stroke="' + meta.color + '" stroke-width="' + (isCurrent || isSelected ? 5 : 3) + '"/>' +
-        '<text x="' + p.x + '" y="' + (p.y + 6) + '" text-anchor="middle" font-size="' + (node.type === 'boss' ? 24 : 15) + '">' + meta.icon + '</text>' +
+        '<text x="' + p.x + '" y="' + (p.y + 7) + '" text-anchor="middle" font-size="' + (node.type === 'boss' ? 32 : 19) + '">' + meta.icon + '</text>' +
         (node.type === 'boss'
-          ? '<text x="' + (p.x + r + 10) + '" y="' + (p.y + 5) + '" font-size="13" font-weight="900" fill="#ffd66b">THE FIRST CREDITOR FLOOR 12</text>'
-          : '<text x="' + p.x + '" y="' + labelY + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff0d2">' + meta.label + '</text>') +
+          ? '<text x="' + (p.x + r + 10) + '" y="' + (p.y + 5) + '" font-size="14" font-weight="900" fill="#ffd66b">THE FIRST CREDITOR FLOOR 12</text>'
+          : '<text x="' + p.x + '" y="' + labelY + '" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff0d2">' + meta.label + '</text>') +
         (isCurrent ? '<text x="' + p.x + '" y="' + (p.y - r - 6) + '" text-anchor="middle" font-size="12" font-weight="900" fill="#ffd66b">YOU</text>' : '') +
         '</g>';
     });
@@ -408,9 +462,11 @@ export function mapHtml(run, ui) {
     '<div class="screen"><div class="screen-title map-title">THE BURNING ARCHIVE</div>' +
     '<div class="screen-sub map-sub">' + run.floorsCleared + '/12 CLEARED \u00B7 HP ' + run.hp + '/' + run.maxHp +
     ' \u00B7 COINS ' + run.coins + ' \u00B7 DECK ' + run.deck.length + ' \u00B7 RELICS ' + run.relics.length + '/8</div>' +
-    '<div class="map-wrap"><svg width="' + W + '" height="' + (H + 16) + '" viewBox="0 -8 ' + W + ' ' + (H + 16) + '">' + edges + nodes + '</svg></div>' +
+    '<div class="map-wrap"><svg width="' + W + '" height="' + (H + 32) + '" viewBox="0 -16 ' + W + ' ' + (H + 32) + '">' + edges + nodes + '</svg></div>' +
     nodePreviewHtml(run, ui) +
-    '<div class="map-legend parchment">Click a glowing room to preview it, then ENTER. Elites drop relics but may flee. Rest heals ' +
+    '<div class="map-legend parchment"><div class="legend-types">' +
+    '\u2694 Fight \u00B7 \u{1F451} Elite \u00B7 \u{1F525} Rest \u00B7 \u{1F4B0} Shop \u00B7 \u2753 Event \u00B7 \u{1F480} Boss</div>' +
+    'Click a glowing room to preview it, then ENTER. Elites drop relics but may flee. Rest heals ' +
     REST_HEAL + ' or upgrades. The First Creditor waits on floor 12.</div></div>';
 }
 
@@ -465,7 +521,7 @@ export function shopHtml(run, ui) {
     '<div class="shop-item">' + cardHtml({ id: item.id, upgraded: false }, { big: true, index: i, unaffordable: run.coins < item.price }) +
     (item.sold ? '<div class="sold-tag">SOLD</div>' : '<div class="price-tag">\u{1F4B0} ' + item.price + '</div>') + '</div>').join('');
   const relicItem = stock.relic
-    ? '<div class="shop-item"><div class="parchment" style="width:196px;height:272px;padding:20px 14px;text-align:center" data-action="buy-relic">' +
+    ? '<div class="shop-item"><div class="parchment" style="width:280px;height:392px;padding:28px 20px;text-align:center" data-action="buy-relic">' +
       '<div class="relic-chip big-relic">' + RELIC_DEFS[stock.relic.id].mark + '</div>' +
       '<div class="card-name" style="font-family:Georgia,serif;font-size:20px;font-weight:800">' + esc(RELIC_DEFS[stock.relic.id].name) + '</div>' +
       '<p style="font-size:15px;margin-top:10px;line-height:1.4">' + esc(RELIC_DEFS[stock.relic.id].text) + '</p></div>' +

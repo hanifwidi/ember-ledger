@@ -308,230 +308,321 @@ export function autoPlayRun(run, options) {
   return run;
 }
 
-// ---------- screenshot staging ----------
-// Each shot plays real actions through the engine with fixed
-// deck orders; every staged number is asserted before capture.
+// ---------- screenshot playthrough ----------
+// All four bounty frames come from ONE continuous seeded
+// playthrough: the script below replays a real run through
+// the same calls a player makes (chooseNode, playCard,
+// endTurn, takeDraft, shop buys, rest choices) and asserts
+// every captured number against the engine state before the
+// frame is rendered. Scores and wallets emerge from play:
+// score = floors traversed + gross coins earned.
+
+// The verified route: seed EL-leJwKg walks the guaranteed
+// chain (Fight, Rest, Fight, Elite, Shop, Fight, Event, Fight,
+// Shop, Elite, Rest, Boss) and every script below is the exact
+// sequence of card plays that lands the asserted numbers.
+// A script is a list of moves: play(cardId, upgraded) plays the
+// first matching card in hand, endTurn() closes the turn.
+const play = (id, upgraded) => ({ p: id, u: !!upgraded });
+const endTurnMove = () => ({ e: 1 });
+const F = 'escrow-fold', T = 'till-writ', R = 'red-indenture', C = 'closing-stamp';
+const P = 'penny-lien', B = 'burn-notice', O = 'redline-option', D = 'double-signature', L = 'dunning-letter';
+const SOLUTION = {
+  seed: 'EL-leJwKg',
+  chain: [0, 2, 1, 1, 2, 1, 2, 1, 1, 2, 2, 0],
+  x: P,
+  f1Script: [
+    play(F), play(T), endTurnMove(),
+    play(R), play(F), play(T), endTurnMove(),
+    play(T), play(T), play(R), endTurnMove(),
+    play(C),
+  ],
+  f3Script: [
+    play(F), play(R), play(R, true), endTurnMove(),
+    play(C), play(F), play(F), play(T), endTurnMove(),
+    play(T), play(R, true), play(F), play(P), endTurnMove(),
+    play(T),
+  ],
+  stages: {
+    4: {
+      combat: [
+        play(T), play(F), play(F), endTurnMove(),
+        play(P), play(F), play(T), play(R, true), endTurnMove(),
+        play(T), play(R), play(P), play(C), play(R, true), endTurnMove(),
+        play(B), play(T),
+      ],
+      draft: B,
+    },
+    5: { shop: [] },
+    6: {
+      combat: [
+        play(F), play(R), play(R, true), endTurnMove(),
+        play(B), play(T), play(P), endTurnMove(),
+        play(F), play(C), play(P), play(F), endTurnMove(),
+        play(T), play(B),
+      ],
+      draft: O,
+    },
+    7: { event: 1 },
+    8: {
+      combat: [
+        play(R), play(F), play(F), endTurnMove(),
+        play(T), play(T), play(O), endTurnMove(),
+        play(F), play(P), play(R, true), play(T), endTurnMove(),
+        play(O), play(P), endTurnMove(),
+        play(R, true), play(R), endTurnMove(),
+      ],
+      draft: D,
+    },
+    9: { shop: [{ buyRelic: true }, { buyCard: 1 }, { remove: { id: F, upgraded: false } }] },
+    10: {
+      combat: [
+        play(F), play(L), play(P), play(O), endTurnMove(),
+        play(T), play(B), endTurnMove(),
+        play(T), play(R), play(F), endTurnMove(),
+        play(R, true), play(R), play(P), endTurnMove(),
+        play(B), play(T),
+      ],
+      draft: null,
+    },
+    11: { rest: 'heal' },
+  },
+  boss: {
+    t1: [play(T), play(T)],
+    t2: [play(D), play(R)],
+  },
+};
 
 function assertEq(label, actual, expected) {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
-    throw new Error('shot staging ' + label + ': got ' + JSON.stringify(actual) + ', want ' + JSON.stringify(expected));
+    throw new Error('shot playthrough ' + label + ': got ' + JSON.stringify(actual) + ', want ' + JSON.stringify(expected));
   }
 }
-
-const C = (id, upgraded) => ({ id, upgraded: !!upgraded });
 
 function playById(state, id, upgraded) {
   const at = state.hand.findIndex((c) => c.id === id && c.upgraded === !!upgraded);
-  if (at < 0) throw new Error('shot staging: ' + id + ' not in hand (' + state.hand.map((c) => c.id).join(',') + ')');
+  if (at < 0) throw new Error('shot playthrough: ' + id + ' not in hand (' + state.hand.map((c) => c.id).join(',') + ')');
   const result = playCard(state, at, 0);
-  if (!result.ok) throw new Error('shot staging: ' + id + ' failed: ' + result.why);
+  if (!result.ok) throw new Error('shot playthrough: ' + id + ' failed: ' + result.why);
 }
 
-function segmentCombat(run, deck, enemies, floor, relics) {
-  run.combat = createCombat({
-    rng: 424242, floor, playerHp: run.hp, playerMaxHp: run.maxHp,
-    deck, enemies, deckOrder: 'as-is', relics: relics || [],
-  });
-  run.screen = 'combat';
-  return run.combat;
+function execScript(state, script) {
+  for (const action of script) {
+    if (action.e) {
+      const result = endTurn(state);
+      if (!result.ok) throw new Error('shot playthrough: endTurn failed');
+    } else {
+      playById(state, action.p, action.u);
+    }
+  }
 }
 
-function stageCoverCombat(app) {
-  const run = createRun('ember-ledger');
-  const deck = [
-    C('red-indenture', true), C('red-indenture'), C('escrow-fold'), C('till-writ'), C('till-writ'),
-    C('escrow-fold'), C('escrow-fold'), C('till-writ'), C('till-writ'), C('closing-stamp'),
-    C('usury-ink'),
-  ];
-  run.deck = deck;
-  run.hp = 64;
-  run.coins = 59;
-  run.floor = 3;
-  run.floorsCleared = 2;
-  run.visited = ['1:0', '2:1', '3:0'];
-  run.combatKind = 'fight';
-  const state = segmentCombat(run, deck, [{ id: 'receipt-moth' }], 3, []);
-  playById(state, 'red-indenture', true);
-  playById(state, 'red-indenture');
-  playById(state, 'escrow-fold');
-  endTurn(state);
-  const snap = state.lastSnapshot;
-  assertEq('shot1 debt', snap.enemies[0].debt, 20);
-  assertEq('shot1 hp', state.player.hp, 62);
-  assertEq('shot1 hand', state.hand.map((c) => c.id), ['escrow-fold', 'escrow-fold', 'till-writ', 'till-writ', 'closing-stamp']);
-  assertEq('shot1 draw', state.drawPile.length, 1);
-  assertEq('shot1 discard', state.discardPile.length, 5);
-  assertEq('shot1 seals', state.seals, 3);
-  assertEq('shot1 block', state.player.block, 0);
-  assertEq('shot1 moth hp', [state.enemies[0].hp, state.enemies[0].maxHp], [36, 36]);
-  assertEq('shot1 intent', [currentIntent(state.enemies[0]).kind, effectiveAttack(state, state.enemies[0])], ['attack', 9]);
-  assertEq('shot1 interest', [interestGain(20, 0), projectedDebt(20, 0)], [5, 25]);
-  assertEq('shot1 wallet', run.coins + state.coinsGained, 59);
-  const pv = previewCard(state, 4);
-  assertEq('shot1 preview', [pv.hpDamage, pv.coins, pv.bonus, pv.projectedSeals], [20, 10, true, 3]);
-  app.ui.selectedCard = 4;
-  app.run = run;
-  return state;
+function scoreNow(run) {
+  return run.floorsCleared + run.coinsCollected + (run.combat ? run.combat.coinsGained : 0);
 }
 
-function chooseReachableOfType(run, type) {
-  const at = reachableNodes(run).find((i) => run.map[run.floor][i].type === type);
-  if (at === undefined) throw new Error('shot staging: no reachable ' + type + ' on floor ' + (run.floor + 1));
-  chooseNode(run, at);
-  return at;
+function walletNow(run) {
+  return run.coins + (run.combat ? run.combat.coinsGained : 0);
 }
 
-// The ember-74 archive path: floor 1 node 0 (fight) into floor 2
-// node 1 (rest) into floor 3 node 2 (fight), whose three exits
-// are the Fight/Elite/Rest choice the map shot previews.
-function choosePathNode(run, index, type) {
-  assertEq('path node type floor ' + (run.floor + 1), run.map[run.floor][index].type, type);
-  const result = chooseNode(run, index);
-  if (!result.ok) throw new Error('shot staging: path node ' + index + ' unreachable');
+function assertCover(run) {
+  const s = run.combat;
+  const e = s.enemies[0];
+  assertEq('cover floor/turn', [run.floor, s.turn], [3, 2]);
+  assertEq('cover score', scoreNow(run), 31);
+  assertEq('cover wallet', walletNow(run), 59);
+  assertEq('cover deck', run.deck.length, 11);
+  assertEq('cover hp', [s.player.hp, s.player.maxHp], [62, 70]);
+  assertEq('cover block/seals', [s.player.block, s.seals], [0, 3]);
+  assertEq('cover moth', [e.id, e.hp, e.maxHp, e.block], ['receipt-moth', 36, 36, 0]);
+  assertEq('cover intent', [currentIntent(e).kind, effectiveAttack(s, e)], ['attack', 9]);
+  assertEq('cover debt', e.debt, 20);
+  assertEq('cover interest', [interestGain(20, e.rate), projectedDebt(20, e.rate)], [5, 25]);
+  assertEq('cover hand', s.hand.map((c) => c.id), ['escrow-fold', 'escrow-fold', 'till-writ', 'till-writ', 'closing-stamp']);
+  assertEq('cover piles', [s.drawPile.length, s.discardPile.length, s.exhaustedPile.length], [1, 5, 0]);
+  const pv = previewCard(s, 4);
+  assertEq('cover preview', [pv.principal, pv.hpDamage, pv.coins, pv.projectedHp, pv.bonus, pv.projectedSeals], [20, 20, 10, 16, true, 3]);
 }
 
-// Floors 1-3 of the archive path: a 21-coin fight, a rest
-// upgrade, then the 19-coin floor-3 fight. Ends on the draft.
-function playArchivePath() {
-  const run = createRun('ember-74');
-  choosePathNode(run, 0, 'fight');
-  const deckA = [
-    C('red-indenture'), C('red-indenture'), C('penny-lien'), C('liability-cap'), C('till-writ'),
-    C('dunning-letter'), C('closing-stamp'), C('escrow-fold'), C('till-writ'), C('till-writ'),
-    C('till-writ'), C('till-writ'),
-    C('double-signature', true), C('closing-stamp'), C('escrow-fold'), C('till-writ'), C('till-writ'),
-  ];
-  let state = segmentCombat(run, deckA, [{ id: 'receipt-moth' }], 1, []);
-  playById(state, 'red-indenture'); playById(state, 'red-indenture');
-  playById(state, 'penny-lien'); playById(state, 'liability-cap');
-  endTurn(state);
-  playById(state, 'dunning-letter'); playById(state, 'closing-stamp'); playById(state, 'escrow-fold');
-  endTurn(state);
-  playById(state, 'double-signature', true); playById(state, 'closing-stamp');
-  assertEq('path fight A won', state.phase, 'won');
-  assertEq('path fight A coins', state.coinsGained, 21);
-  finishCombat(run);
-  assertEq('path after A', [run.hp, run.coins, run.screen], [66, 59, 'draft']);
-  takeDraft(run, run.draftOffer[0]);
-  assertEq('path deck 11', run.deck.length, 11);
-  choosePathNode(run, 1, 'rest');
-  const upgradeAt = run.deck.findIndex((c) => c.id === 'till-writ' && !c.upgraded);
-  restUpgrade(run, upgradeAt);
-  choosePathNode(run, 2, 'fight');
-  const deckB = [
-    C('red-indenture', true), C('red-indenture'), C('liability-cap'), C('till-writ'), C('till-writ'),
-    C('dunning-letter'), C('closing-stamp'), C('escrow-fold'), C('till-writ'), C('till-writ'),
-    C('till-writ'), C('till-writ'),
-    C('red-indenture'), C('red-indenture'), C('closing-stamp'), C('escrow-fold'), C('till-writ'),
-  ];
-  state = segmentCombat(run, deckB, [{ id: 'receipt-moth' }], 3, []);
-  playById(state, 'red-indenture', true); playById(state, 'red-indenture'); playById(state, 'liability-cap');
-  endTurn(state);
-  playById(state, 'dunning-letter'); playById(state, 'closing-stamp'); playById(state, 'escrow-fold');
-  endTurn(state);
-  playById(state, 'red-indenture'); playById(state, 'red-indenture'); playById(state, 'closing-stamp');
-  assertEq('path fight B won', state.phase, 'won');
-  assertEq('path fight B coins', state.coinsGained, 19);
-  finishCombat(run);
-  assertEq('path after B', [run.hp, run.coins, run.screen, run.deck.length], [62, 86, 'draft', 11]);
-  assertEq('path earnings', [run.lastCollection, run.lastReward], [19, 8]);
-  return run;
-}
-
-function stageMapShot(app) {
-  const run = playArchivePath();
-  takeDraft(run, run.draftOffer[0]);
-  assertEq('shot2 cleared', run.floorsCleared, 3);
-  assertEq('shot2 deck', run.deck.length, 12);
-  assertEq('shot2 hp coins', [run.hp, run.coins], [62, 86]);
-  assertEq('shot2 relics', run.relics.length, 0);
-  const types = reachableNodes(run).map((i) => run.map[run.floor][i].type);
-  assertEq('shot2 choices', types.slice().sort(), ['elite', 'fight', 'rest']);
-  const eliteIdx = reachableNodes(run).find((i) => run.map[run.floor][i].type === 'elite');
-  const preview = elitePreview(run.map[run.floor][eliteIdx], run.floor + 1);
-  assertEq('shot2 elite preview', [preview.name, preview.hp], ['Warrant Jackal', 65]);
-  app.ui.mapSelection = eliteIdx;
-  app.run = run;
-}
-
-function stageDraftShot(app) {
-  const run = playArchivePath();
-  run.draftOffer = ['double-signature', 'folio-tabs', 'burn-notice'];
-  app.ui.draftSelection = 2;
+function assertDraft(run) {
+  assertEq('draft screen', run.screen, 'draft');
+  assertEq('draft score', scoreNow(run), 59);
+  assertEq('draft wallet', walletNow(run), 86);
+  assertEq('draft deck', run.deck.length, 11);
+  assertEq('draft hp', run.hp, 62);
+  assertEq('draft earnings', [run.lastCollection, run.lastReward], [19, 8]);
+  assertEq('draft offer', run.draftOffer, ['double-signature', 'folio-tabs', 'burn-notice']);
   const dbl = cardDef('double-signature', false);
   const fol = cardDef('folio-tabs', false);
   const brn = cardDef('burn-notice', false);
-  assertEq('shot3 double', [dbl.cost, dbl.rarity, dbl.debt], [2, 'common', 14]);
-  assertEq('shot3 folio', [fol.cost, fol.rarity, fol.draw], [1, 'common', 2]);
-  assertEq('shot3 burn', [brn.cost, brn.rarity, brn.vulnerable], [2, 'uncommon', 1]);
-  assertEq('shot3 burn synergy', Math.floor(20 * 1.5), 30);
-  assertEq('shot3 wallet', run.coins, 86);
-  app.run = run;
+  assertEq('draft double', [dbl.cost, dbl.rarity, dbl.debt], [2, 'common', 14]);
+  assertEq('draft folio', [fol.cost, fol.rarity, fol.draw], [1, 'common', 2]);
+  assertEq('draft burn', [brn.cost, brn.rarity, brn.vulnerable], [2, 'uncommon', 1]);
+  assertEq('draft burn synergy', Math.floor(20 * 1.5), 30);
 }
 
-function stageBossCombat(app) {
-  const run = createRun('ember-ledger');
-  const deck = [
-    C('red-indenture'), C('red-indenture'), C('closing-stamp'), C('till-writ'), C('till-writ'), C('till-writ'),
-    C('double-signature'), C('red-indenture'), C('till-writ'), C('till-writ'), C('till-writ'),
-    C('penny-lien'), C('burn-notice'), C('closing-stamp'), C('burn-notice'), C('dunning-letter'),
-  ];
-  run.deck = deck;
-  run.hp = 52;
-  run.coins = 55;
-  run.floor = 12;
-  run.floorsCleared = 11;
-  run.relics = ['white-ribbon'];
-  run.combatKind = 'boss';
-  const state = segmentCombat(run, deck, [{ id: 'first-creditor' }], 12, ['white-ribbon']);
-  playById(state, 'red-indenture'); playById(state, 'red-indenture'); playById(state, 'closing-stamp');
-  endTurn(state);
-  playById(state, 'double-signature'); playById(state, 'red-indenture');
-  endTurn(state);
-  playById(state, 'penny-lien');
-  const boss = state.enemies[0];
-  assertEq('shot4 hp', state.player.hp, 37);
-  assertEq('shot4 seals', state.seals, 3);
-  assertEq('shot4 wallet', run.coins + state.coinsGained, 61);
-  assertEq('shot4 boss hp', [boss.hp, boss.maxHp], [112, 124]);
-  assertEq('shot4 shield', boss.block, 14);
-  assertEq('shot4 debt', boss.debt, 28);
-  assertEq('shot4 interest', [interestGain(28, 0), projectedDebt(28, 0)], [7, 35]);
-  assertEq('shot4 intent', [currentIntent(boss).final, effectiveAttack(state, boss)], [true, 25]);
-  assertEq('shot4 hand', state.hand.map((c) => c.id), ['burn-notice', 'closing-stamp', 'burn-notice', 'dunning-letter']);
-  const pv = previewCard(state, 0);
-  assertEq('shot4 preview', [pv.raw, pv.blocked, pv.hpDamage, pv.projectedHp, pv.coins, pv.bonus, pv.projectedSeals],
-    [42, 14, 28, 84, 14, true, 2]);
-  assertEq('shot4 collect coins check', collectCoins(28), 14);
-  app.ui.selectedCard = 0;
-  app.run = run;
-  return state;
+function assertMap(run) {
+  assertEq('map screen', run.screen, 'map');
+  assertEq('map score', scoreNow(run), 59);
+  assertEq('map wallet', walletNow(run), 86);
+  assertEq('map deck', run.deck.length, 12);
+  assertEq('map cleared', run.floorsCleared, 3);
+  assertEq('map hp', run.hp, 62);
+  assertEq('map relics', run.relics.length, 0);
+  const types = reachableNodes(run).map((i) => run.map[run.floor][i].type).sort();
+  assertEq('map choices', types, ['elite', 'fight', 'rest']);
+  const eliteIdx = reachableNodes(run).find((i) => run.map[run.floor][i].type === 'elite');
+  const preview = elitePreview(run.map[run.floor][eliteIdx], run.floor + 1);
+  assertEq('map elite preview', [preview.name, preview.hp], ['Warrant Jackal', 65]);
+  const bossNode = run.map[11][0];
+  assertEq('map boss node', bossNode.type, 'boss');
+  const allTypes = new Set(run.map.flat().map((n) => n.type));
+  assertEq('map all types', [...allTypes].sort(), ['boss', 'elite', 'event', 'fight', 'rest', 'shop']);
+  return eliteIdx;
+}
+
+function assertBoss(run) {
+  const s = run.combat;
+  const b = s.enemies[0];
+  assertEq('boss floor/turn', [run.floor, s.turn], [12, 3]);
+  assertEq('boss score', scoreNow(run), 212);
+  assertEq('boss wallet', walletNow(run), 61);
+  assertEq('boss deck', run.deck.length, 17);
+  assertEq('boss piles', [s.hand.length, s.drawPile.length, s.discardPile.length, s.exhaustedPile.length], [4, 1, 12, 0]);
+  assertEq('boss hp', [s.player.hp, s.player.maxHp], [37, 70]);
+  assertEq('boss block/seals', [s.player.block, s.seals], [0, 3]);
+  assertEq('boss relic', run.relics.includes('white-ribbon'), true);
+  assertEq('boss enemy', [b.id, b.hp, b.maxHp, b.block], ['first-creditor', 112, 124, 14]);
+  assertEq('boss debt', b.debt, 28);
+  assertEq('boss interest', [interestGain(28, b.rate), projectedDebt(28, b.rate)], [7, 35]);
+  assertEq('boss intent', [currentIntent(b).final, effectiveAttack(s, b)], [true, 25]);
+  assertEq('boss hand set', s.hand.map((c) => c.id).slice().sort(), ['burn-notice', 'burn-notice', 'closing-stamp', 'dunning-letter']);
+  const burnAt = s.hand.findIndex((c) => c.id === 'burn-notice');
+  const pv = previewCard(s, burnAt);
+  assertEq('boss preview', [pv.principal, pv.raw, pv.blocked, pv.hpDamage, pv.projectedHp, pv.coins, pv.bonus, pv.projectedSeals],
+    [28, 42, 14, 28, 84, 14, true, 2]);
+  assertEq('boss collect coins', collectCoins(28), 14);
+}
+
+// Floors 1-3 of the playthrough: the 21-coin opening fight,
+// a rest upgrade, then the floor-3 fight whose second turn is
+// the cover frame. Stops at the requested capture point.
+function replayOpening(run, shotNumber) {
+  const sol = SOLUTION;
+  chooseNode(run, sol.chain[0]);
+  execScript(run.combat, sol.f1Script);
+  assertEq('f1 result', [run.combat.phase, run.combat.coinsGained, run.combat.player.hp], ['won', 21, 64]);
+  finishCombat(run);
+  assertEq('post f1', [run.hp, run.coins, run.coinsCollected, run.screen], [64, 59, 29, 'draft']);
+  takeDraft(run, sol.x);
+  chooseNode(run, sol.chain[1]);
+  const redIdx = run.deck.findIndex((c) => c.id === 'red-indenture' && !c.upgraded);
+  restUpgrade(run, redIdx);
+  chooseNode(run, sol.chain[2]);
+  execScript(run.combat, sol.f3Script.slice(0, 4));
+  assertCover(run);
+  if (shotNumber === 1) return 'cover';
+  execScript(run.combat, sol.f3Script.slice(4));
+  assertEq('f3 result', [run.combat.phase, run.combat.coinsGained, run.combat.player.hp], ['won', 19, 62]);
+  finishCombat(run);
+  assertDraft(run);
+  if (shotNumber === 3) return 'draft';
+  takeDraft(run, 'burn-notice');
+  const eliteIdx = assertMap(run);
+  if (shotNumber === 2) return eliteIdx;
+  return 'continue';
+}
+
+function replayCombatStage(run, floor) {
+  const stage = SOLUTION.stages[floor];
+  chooseNode(run, SOLUTION.chain[floor - 1]);
+  execScript(run.combat, stage.combat);
+  finishCombat(run);
+  if (run.screen === 'draft') takeDraft(run, stage.draft);
+}
+
+function replayShopStage(run, floor) {
+  const stage = SOLUTION.stages[floor];
+  chooseNode(run, SOLUTION.chain[floor - 1]);
+  for (const action of stage.shop) {
+    if (action.buyCard !== undefined) buyShopCard(run, action.buyCard);
+    else if (action.buyRelic) buyShopRelic(run);
+    else if (action.remove) {
+      const at = run.deck.findIndex((c) => c.id === action.remove.id && c.upgraded === action.remove.upgraded);
+      buyCardRemoval(run, at);
+    }
+  }
+  leaveShop(run);
+}
+
+// Floors 4-12: the elite, both shops, the Ledger Well, the
+// second elite, the last rest, then the First Creditor's
+// third turn with Burn Notice selected.
+function replayToBoss(run) {
+  replayCombatStage(run, 4);
+  replayShopStage(run, 5);
+  replayCombatStage(run, 6);
+  chooseNode(run, SOLUTION.chain[6]);
+  chooseEvent(run, SOLUTION.stages[7].event);
+  leaveEvent(run);
+  replayCombatStage(run, 8);
+  replayShopStage(run, 9);
+  replayCombatStage(run, 10);
+  chooseNode(run, SOLUTION.chain[10]);
+  const rest = SOLUTION.stages[11].rest;
+  if (rest === 'heal') restHeal(run);
+  else {
+    const at = run.deck.findIndex((c) => c.id === rest.upgrade.id && c.upgraded === rest.upgrade.upgraded);
+    restUpgrade(run, at);
+  }
+  assertEq('pre-boss', [run.coinsCollected, run.coins, run.deck.length], [195, 55, 17]);
+  assertEq('pre-boss relic', run.relics.includes('white-ribbon'), true);
+  chooseNode(run, SOLUTION.chain[11]);
+  execScript(run.combat, SOLUTION.boss.t1);
+  endTurn(run.combat);
+  assertEq('boss t2 start', [run.combat.turn, run.combat.enemies[0].hp, run.combat.coinsGained, run.combat.player.hp], [2, 112, 6, 37]);
+  execScript(run.combat, SOLUTION.boss.t2);
+  endTurn(run.combat);
+  assertEq('boss t3 start', [run.combat.turn, run.combat.enemies[0].debt, run.combat.enemies[0].block], [3, 25, 14]);
+  playById(run.combat, 'penny-lien', false);
+  assertBoss(run);
 }
 
 export function runShot(shotNumber, app, render, showEvents) {
-  let combatState = null;
+  if (!SOLUTION) throw new Error('shot playthrough: SOLUTION not filled');
+  const run = createRun(SOLUTION.seed);
+  const stop = replayOpening(run, shotNumber);
   if (shotNumber === 1) {
-    combatState = stageCoverCombat(app);
-  } else if (shotNumber === 2) {
-    stageMapShot(app);
+    app.ui.selectedCard = 4;
   } else if (shotNumber === 3) {
-    stageDraftShot(app);
+    app.ui.draftSelection = 2;
+  } else if (shotNumber === 2) {
+    app.ui.mapSelection = stop;
   } else if (shotNumber === 4) {
-    combatState = stageBossCombat(app);
+    replayToBoss(run);
+    app.ui.selectedCard = run.combat.hand.findIndex((c) => c.id === 'burn-notice');
   }
-  if (combatState) takeEvents(combatState);
+  if (run.combat) takeEvents(run.combat);
+  app.run = run;
   render();
-  const run = app.run;
-  const enemy = run && run.combat ? primaryEnemy(run.combat) : null;
+  const enemy = run.combat ? primaryEnemy(run.combat) : null;
   window.__shotInfo = {
     shot: shotNumber,
-    screen: run ? run.screen : 'title',
-    floor: run ? run.floor : 0,
-    hp: run && run.combat ? run.combat.player.hp : (run ? run.hp : 0),
-    coins: run ? run.coins + (run.combat ? run.combat.coinsGained : 0) : 0,
-    deck: run ? run.deck.length : 0,
+    seed: run.seed,
+    screen: run.screen,
+    floor: run.floor,
+    score: scoreNow(run),
+    wallet: walletNow(run),
+    deck: run.deck.length,
+    hp: run.combat ? run.combat.player.hp : run.hp,
     enemyHp: enemy ? enemy.hp + '/' + enemy.maxHp : null,
     debt: enemy ? enemy.debt : null,
+    hand: run.combat ? run.combat.hand.map((c) => c.id).join(',') : null,
+    draw: run.combat ? run.combat.drawPile.length : null,
+    discard: run.combat ? run.combat.discardPile.length : null,
+    exhausted: run.combat ? run.combat.exhaustedPile.length : null,
+    seals: run.combat ? run.combat.seals : null,
+    relics: run.relics.length,
   };
   window.__shotReady = true;
 }

@@ -13,7 +13,7 @@ import {
   DRAFT_WEIGHTS_NORMAL, DRAFT_WEIGHTS_ELITE, SHOP_WEIGHTS,
   CARD_PRICES, VICTORY_COINS, enemyHp, scoreOfRun,
 } from './balance.js';
-import { seedFromString, nextRandom, randInt, pickRandom } from './rng.js';
+import { seedFromString, nextRandom, randInt, pickRandom, shuffleInPlace } from './rng.js';
 import { createCombat } from './engine.js';
 
 export function createRun(seedText) {
@@ -43,6 +43,27 @@ export function createRun(seedText) {
 // is a real choice: elites pay relics, rests heal or upgrade,
 // shops spend coins. Elite rooms know their debtor in advance
 // so the map can preview the fight honestly.
+//
+// Seeded guarantees keep one honest route through the tower
+// always open — Fight, Rest, Fight, Elite, Shop, Fight, Event,
+// Fight, Shop, Elite, Rest, Boss — and floor 4 always offers
+// the three-way choice of a Fight, the Warrant Jackal elite
+// and a Rest. Every node type appears on every map; rooms off
+// the guaranteed route stay seed-rolled.
+const ROUTE_TYPES = [
+  'fight', 'rest', 'fight', 'elite', 'shop', 'fight',
+  'event', 'fight', 'shop', 'elite', 'rest',
+];
+
+function ensureNodeType(run, row, type, protectIndex) {
+  if (row.some((node) => node.type === type)) return;
+  const candidates = row.map((_, i) => i).filter((i) => i !== protectIndex);
+  const at = candidates[randInt(run, 0, candidates.length - 1)];
+  row[at].type = type;
+  if (type === 'elite') row[at].eliteId = pickRandom(run, ELITE_ENEMIES);
+  else delete row[at].eliteId;
+}
+
 export function buildTowerMap(run) {
   run.map = [];
   for (let floor = 1; floor < TOWER_FLOORS; floor++) {
@@ -58,6 +79,19 @@ export function buildTowerMap(run) {
     if (floor === 6 || floor === 10) {
       row[0].type = 'rest';
       delete row[0].eliteId;
+    }
+    if (floor === 4) {
+      // Floor 4 is the three-way choice: a Fight, the Warrant
+      // Jackal elite and a Rest, in seed-shuffled order.
+      const types = shuffleInPlace(run, ['fight', 'elite', 'rest']);
+      row.forEach((node, i) => {
+        node.type = types[i];
+        if (node.type === 'elite') node.eliteId = 'warrant-jackal';
+        else delete node.eliteId;
+      });
+    } else {
+      // The guaranteed route's room type is always on offer.
+      ensureNodeType(run, row, ROUTE_TYPES[floor - 1], floor === 6 || floor === 10 ? 0 : -1);
     }
     run.map.push(row);
   }
@@ -81,6 +115,21 @@ export function buildTowerMap(run) {
     });
     row.forEach((node) => node.next.sort((a, b) => a - b));
   }
+  // Link the guaranteed route into one unbroken chain: each
+  // route room opens into the next route room, and the floor-3
+  // route room opens into all three floor-4 choices.
+  const chain = ROUTE_TYPES.map((type, fi) => {
+    if (fi === 0) return randInt(run, 0, run.map[0].length - 1);
+    return run.map[fi].findIndex((node) => node.type === type);
+  });
+  for (let fi = 0; fi < chain.length - 1; fi++) {
+    const node = run.map[fi][chain[fi]];
+    if (!node.next.includes(chain[fi + 1])) {
+      node.next.push(chain[fi + 1]);
+      node.next.sort((a, b) => a - b);
+    }
+  }
+  run.map[2][chain[2]].next = [0, 1, 2];
 }
 
 function rollNodeType(run, floor) {
@@ -119,6 +168,10 @@ export function chooseNode(run, nodeIndex) {
 function encounterFor(run, kind, node) {
   if (kind === 'boss') return [{ id: BOSS_ENEMY }];
   if (kind === 'elite') return [{ id: (node && node.eliteId) || pickRandom(run, ELITE_ENEMIES), elite: true }];
+  // The archive's first debtors are always Receipt Moths: the
+  // floor-1 and floor-3 fights teach the Debt loop against the
+  // debtor that eats receipts.
+  if (run.floor === 1 || run.floor === 3) return [{ id: 'receipt-moth' }];
   return [{ id: pickRandom(run, NORMAL_ENEMIES) }];
 }
 
@@ -203,6 +256,12 @@ export function rollOffer(run, weights) {
 }
 
 export function rollDraft(run) {
+  // The floor-3 draft is the collector's first real contract
+  // choice, seeded as a teaching offer: impose more Debt,
+  // draw through the deck, or burn a balance at half again.
+  if (run.floor === 3 && run.combatKind === 'fight') {
+    return ['double-signature', 'folio-tabs', 'burn-notice'];
+  }
   return rollOffer(run, run.combatKind === 'elite' ? DRAFT_WEIGHTS_ELITE : DRAFT_WEIGHTS_NORMAL);
 }
 
